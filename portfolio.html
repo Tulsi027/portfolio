@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Tulasi Desai</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #222222;
+    --accent: #c8f542;
+    --accent2: #42f5c8;
+    --accent3: #f5a742;
+    --text: #f0f0f0;
+    --muted: #666666;
+    --muted2: #444444;
+  }
+
+  /* Profile Picture */
+  .profile-pic {
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    border: 4px solid var(--accent);
+    object-fit: cover;
+    animation: fadeUp 0.8s 0.5s ease both;
+    box-shadow: 0 0 40px rgba(200, 245, 66, 0.25);
+  }
+  
+  .hero-right {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 10px; height: 10px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transition: transform 0.15s ease, opacity 0.2s;
+    opacity: 0.5;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.4;
+  }
+
+  /* Nav */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  nav.scrolled {
+    border-color: var(--border);
+    background: rgba(10,10,10,0.9);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px; letter-spacing: 0.15em;
+    color: var(--accent); text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    padding: 120px 48px 80px;
+    position: relative;
+    overflow: hidden;
+    gap: 48px;
+  }
+
+  .hero-bg-grid {
+    position: absolute; inset: 0;
+    background-image: 
+      linear-gradient(rgba(200,245,66,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,245,66,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black, transparent);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200,245,66,0.06) 0%, transparent 70%);
+    top: 50%; left: 30%; transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .hero-left { position: relative; z-index: 2; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(200,245,66,0.3);
+    padding: 6px 14px; border-radius: 2px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-tag::before {
+    content: ''; width: 6px; height: 6px;
+    background: var(--accent); border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .hero-name {
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .hero-name span {
+    display: block;
+    background: linear-gradient(135deg, #f0f0f0 0%, #888 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-name .accent-name {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero-title {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: clamp(18px, 2.5vw, 28px);
+    color: var(--muted);
+    margin-bottom: 32px;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #888;
+    max-width: 480px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .hero-cta {
+    display: flex; gap: 16px; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #0a0a0a;
+    padding: 12px 28px; font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase; text-decoration: none;
+    border: none; cursor: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(200,245,66,0.3);
+  }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--text);
+    padding: 12px 28px; font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; text-decoration: none;
+    border: 1px solid var(--border); cursor: none;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Hero right — stats */
+  .hero-right {
+    position: relative; z-index: 2;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    animation: fadeUp 0.8s 0.5s ease both;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+  .stat-card.wide { grid-column: span 2; }
+  .stat-num {
+    font-size: 40px; font-weight: 800;
+    line-height: 1; color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .stat-label {
+    font-size: 12px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .hackathon-badge {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .badge-title {
+    font-size: 13px; font-weight: 700;
+    color: var(--accent3);
+    letter-spacing: 0.05em;
+  }
+  .badge-detail {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Section styles */
+  section { padding: 100px 48px; position: relative; }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; max-width: 80px; height: 1px;
+    background: var(--accent); opacity: 0.4;
+  }
+
+  .section-title {
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+  }
+
+  .section-sub {
+    font-size: 16px; color: var(--muted);
+    max-width: 560px; line-height: 1.7;
+    margin-bottom: 64px;
+  }
+
+  /* About */
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 48px; align-items: start;
+  }
+
+  .about-text p {
+    font-size: 16px; line-height: 1.8;
+    color: #999; margin-bottom: 20px;
+  }
+  .about-text p strong { color: var(--text); font-weight: 600; }
+
+  .about-skills { display: flex; flex-direction: column; gap: 12px; }
+
+  .skill-group-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px; margin-top: 8px;
+  }
+
+  .skill-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+
+  .pill {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; padding: 5px 12px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.primary {
+    border-color: rgba(200,245,66,0.4);
+    color: var(--accent);
+    background: rgba(200,245,66,0.05);
+  }
+
+  /* Projects */
+  .projects-grid { display: flex; flex-direction: column; gap: 2px; }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 40px;
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 32px;
+    align-items: start;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative; overflow: hidden;
+  }
+  .project-card::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,245,66,0.02), transparent);
+    pointer-events: none;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .project-card:hover { border-color: rgba(200,245,66,0.3); }
+  .project-card:hover::after { opacity: 1; }
+
+  .project-card.featured {
+    border-color: rgba(200,245,66,0.2);
+    background: linear-gradient(135deg, rgba(200,245,66,0.03), var(--surface));
+  }
+
+  .project-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em;
+    color: var(--muted2);
+    padding-top: 4px;
+  }
+
+  .project-num .num {
+    font-size: 36px; font-weight: 400;
+    color: var(--muted2); display: block;
+    line-height: 1;
+  }
+
+  .project-body {}
+
+  .project-header {
+    display: flex; align-items: flex-start;
+    gap: 16px; margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+
+  .project-title {
+    font-size: 22px; font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .project-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    padding: 3px 10px;
+    border: 1px solid;
+  }
+  .badge-green { border-color: var(--accent); color: var(--accent); background: rgba(200,245,66,0.08); }
+  .badge-blue { border-color: var(--accent2); color: var(--accent2); background: rgba(66,245,200,0.08); }
+  .badge-orange { border-color: var(--accent3); color: var(--accent3); background: rgba(245,167,66,0.08); }
+
+  .project-tagline {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 15px; color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  .project-bullets {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 8px;
+    margin-bottom: 24px;
+  }
+  .project-bullets li {
+    font-size: 14px; color: #999; line-height: 1.6;
+    padding-left: 20px; position: relative;
+  }
+  .project-bullets li::before {
+    content: '→';
+    position: absolute; left: 0;
+    color: var(--accent); font-size: 12px;
+  }
+
+  .project-tech {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .tech-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; padding: 3px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted); letter-spacing: 0.05em;
+  }
+
+  .project-link {
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 0.1em;
+    color: var(--muted); text-decoration: none;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+    align-self: start;
+  }
+  .project-link:hover { color: var(--accent); border-color: var(--accent); }
+  .project-link svg { width: 14px; height: 14px; }
+
+  /* Hackathon section */
+  .hackathon-section {
+    background: linear-gradient(135deg, rgba(245,167,66,0.05), rgba(200,245,66,0.03));
+    border: 1px solid rgba(245,167,66,0.2);
+    padding: 48px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 40px; align-items: center;
+    margin: 0 48px;
+  }
+  .trophy { font-size: 64px; line-height: 1; }
+  .hackathon-info {}
+  .hackathon-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent3); margin-bottom: 12px;
+  }
+  .hackathon-title {
+    font-size: 28px; font-weight: 800;
+    letter-spacing: -0.02em; margin-bottom: 8px;
+  }
+  .hackathon-desc {
+    font-size: 14px; color: var(--muted); line-height: 1.6;
+    max-width: 480px;
+  }
+  .hackathon-rank {
+    text-align: right;
+  }
+  .rank-num {
+    font-size: 80px; font-weight: 800;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .rank-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.1em;
+  }
+
+  /* Contact */
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .contact-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 32px;
+    display: flex; align-items: center;
+    gap: 20px;
+    text-decoration: none; color: var(--text);
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .contact-item:hover {
+    border-color: var(--accent);
+    background: rgba(200,245,66,0.03);
+  }
+  .contact-icon {
+    width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid var(--border);
+    color: var(--accent); font-size: 18px;
+    flex-shrink: 0;
+  }
+  .contact-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 4px;
+  }
+  .contact-value { font-size: 15px; font-weight: 600; }
+
+  /* Footer */
+  footer {
+    padding: 40px 48px;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.1em;
+  }
+  .footer-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--muted2);
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 0 48px;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1; transform: translateY(0);
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .hero, section { padding: 80px 24px 60px; }
+    .hero { grid-template-columns: 1fr; padding-top: 100px; }
+    .hero-right { display: flex; justify-content: center; }
+    .profile-pic { max-width: 200px; }
+    .about-grid, .contact-grid { grid-template-columns: 1fr; }
+    .project-card { grid-template-columns: 1fr; gap: 16px; }
+    .project-num { display: none; }
+    .project-link { display: none; }
+    .hackathon-section { grid-template-columns: 1fr; margin: 0 24px; }
+    .hackathon-rank { text-align: left; }
+    .trophy { display: none; }
+    footer { flex-direction: column; gap: 12px; padding: 32px 24px; }
+    .divider { margin: 0 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">// TULASI_DESAI</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#hackathon">Hackathon</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="hero-left">
+    <div class="hero-tag">Available for Opportunities</div>
+    <h1 class="hero-name">
+      <span>Tulasi</span>
+      <span class="accent-name">Desai</span>
+    </h1>
+    <h1 class="hero-title">Generative AI & LLM Engineer</h1>
+    <p class="hero-desc">
+      Final-year Computer Engineering student specializing in Generative AI,
+Large Language Models, and Retrieval-Augmented Generation systems.
+Experienced in building distributed LLM inference pipelines,
+vector search architectures, and multi-agent AI systems.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">View Projects ↓</a>
+      <a href="https://github.com/Tulsi027" class="btn-ghost" target="_blank">GitHub ↗</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <img src="./profile.jpg" alt="Tulasi Desai profile photo" class="profile-pic" onerror="this.style.display='none';">
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">01 — About</div>
+  <h2 class="section-title">Who I Am</h2>
+  <p class="section-sub">An engineer obsessed with making LLMs work at scale — in distributed infrastructure, multi-agent systems, and real-world applications.</p>
+
+  <div class="about-grid reveal">
+    <div class="about-text">
+      <p>I'm an <strong>LLM Engineer</strong> with deep focus on the full stack of large language model systems — from low-level tensor pipelines and distributed inference to high-level multi-agent orchestration and RAG architectures.</p>
+      <p>My work spans <strong>systems research</strong> (splitting transformer layers across machines) to <strong>product engineering</strong> (building a voice-based AI triage system selected in a national hackathon). I build things that work in the real world, not just in notebooks.</p>
+      <p>Currently seeking roles where I can push the boundaries of what LLMs can do at scale — inference optimization, agentic systems, or applied AI engineering.</p>
+    </div>
+
+    <div class="about-skills">
+      <div class="skill-group-title">Primary Skills</div>
+      <div class="skill-pills">
+        <span class="pill primary">Python</span>
+        <span class="pill primary">Large Language Models</span>
+        <span class="pill primary">RAG</span>
+        <span class="pill primary">Prompt Engineering</span>
+        <span class="pill primary">HuggingFace Transformers</span>
+        <span class="pill primary">PyTorch</span>
+        <span class="pill primary">Distributed LLM Inference</span>
+      </div>
+
+      <div class="skill-group-title">Secondary Skills</div>
+      <div class="skill-pills">
+        <span class="pill">FastAPI</span>
+        <span class="pill">Django</span>
+        <span class="pill">REST APIs</span>
+        <span class="pill">FAISS</span>
+        <span class="pill">LoRA / QLoRA Fine-Tuning</span>
+        <span class="pill">Linux</span>
+        <span class="pill">Git</span>
+        <span class="pill">MySQL / SQLite</span>
+        <span class="pill">HTML · CSS · JS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">02 — Projects</div>
+  <h2 class="section-title">What I've Built</h2>
+  <p class="section-sub">Four production-grade AI systems that demonstrate depth across LLM infrastructure, multi-agent reasoning, and applied healthcare AI.</p>
+
+  <div class="projects-grid">
+
+    <!-- Project 1: Distributed LLM -->
+    <div class="project-card featured reveal">
+      <div class="project-num">
+        <span class="num">01</span>
+      </div>
+      <div class="project-body">
+        <div class="project-header">
+          <span class="project-title">Distributed LLM Inference System</span>
+          <span class="project-badge badge-green">Systems Research</span>
+        </div>
+        <p class="project-tagline">Pipeline-parallel transformer inference across heterogeneous machines</p>
+        <ul class="project-bullets">
+          <li>Designed a pipeline-parallel distributed inference architecture by splitting transformer layers across multiple machines, enabling execution of LLMs larger than single-machine GPU memory.</li>
+          <li>Built an orchestrator server to coordinate inference requests and manage tensor exchange between worker nodes over REST APIs.</li>
+          <li>Implemented activation transfer protocol for intermediate hidden states flowing between distributed worker nodes.</li>
+          <li>Recreated and validated the system using multiple Google Colab instances connected via ngrok tunnels to simulate real distributed infrastructure.</li>
+        </ul>
+        <div class="project-tech">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">PyTorch</span>
+          <span class="tech-tag">HuggingFace Transformers</span>
+          <span class="tech-tag">Distributed Systems</span>
+          <span class="tech-tag">REST APIs</span>
+          <span class="tech-tag">ngrok</span>
+        </div>
+      </div>
+      <a href="https://github.com/Tulsi027/distributed-llm-inference" target="_blank" class="project-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub ↗
+      </a>
+    </div>
+
+    <!-- Project 2: Triage -->
+    <div class="project-card reveal">
+      <div class="project-num">
+        <span class="num">02</span>
+      </div>
+      <div class="project-body">
+        <div class="project-header">
+          <span class="project-title">Rural AI Health Triage System</span>
+          <span class="project-badge badge-orange">🏆 Top 11 — Avalon × TERNA Hackathon</span>
+        </div>
+        <p class="project-tagline">Voice-to-LLM pipeline for safety-critical medical classification in rural India</p>
+        <ul class="project-bullets">
+          <li>Engineered a voice-to-LLM pipeline with structured output classification (RED / YELLOW / GREEN) and constrained generation for safety-critical medical triage.</li>
+          <li>Built multilingual voice-based symptom collection for village health workers (Mukhiya) in local languages, removing literacy barriers.</li>
+          <li>Implemented AI-powered clinical reasoning with strict guardrails — curated traditional remedy lists ("Maa Ka Nuska") with hard escalation protocols.</li>
+          <li>Integrated appointment booking for 12 specialist doctors and emergency transport coordination via 6 local volunteers.</li>
+          <li>Built comprehensive admin analytics dashboard for tracking patient outcomes and system usage.</li>
+        </ul>
+        <div class="project-tech">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">LLM APIs</span>
+          <span class="tech-tag">Voice Pipeline</span>
+          <span class="tech-tag">Prompt Engineering</span>
+          <span class="tech-tag">Structured Output</span>
+          <span class="tech-tag">FastAPI</span>
+        </div>
+      </div>
+      <a href="https://github.com/Tulsi027/Hackthon_VoiceMed" target="_blank" class="project-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub ↗
+      </a>
+    </div>
+
+    <!-- Project 3: AETHER -->
+    <div class="project-card reveal">
+      <div class="project-num">
+        <span class="num">03</span>
+      </div>
+      <div class="project-body">
+        <div class="project-header">
+          <span class="project-title">AETHER</span>
+          <span class="project-badge badge-blue">Multi-Agent Systems</span>
+        </div>
+        <p class="project-tagline">AI-Enhanced Thinking & Examination through Hierarchical Reasoning</p>
+        <ul class="project-bullets">
+          <li>Built a multi-agent LLM architecture where four specialized agents (Analyst, Advocate, Skeptic, Scribe) debate documents to produce bias-reduced, balanced insights.</li>
+          <li>Used multiple LLMs — Llama-3.3 70B for the Skeptic agent, 8B models for others — to ensure genuine intellectual diversity rather than one model arguing with itself.</li>
+          <li>Implemented structured debate cycles with multimodal input support (PDF, DOCX, TXT, images) for comprehensive document and data visualization analysis.</li>
+          <li>Designed graceful degradation under API rate limits — generates partial reports rather than failing, ensuring production reliability.</li>
+        </ul>
+        <div class="project-tech">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">Llama-3.3 70B</span>
+          <span class="tech-tag">Multi-Agent Systems</span>
+          <span class="tech-tag">Prompt Engineering</span>
+          <span class="tech-tag">Multimodal</span>
+          <span class="tech-tag">LLM APIs</span>
+        </div>
+      </div>
+      <a href="https://github.com/Tulsi027/Proj_AETHER" target="_blank" class="project-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub ↗
+      </a>
+    </div>
+
+    <!-- Project 4: RAG -->
+    <div class="project-card reveal">
+      <div class="project-num">
+        <span class="num">04</span>
+      </div>
+      <div class="project-body">
+        <div class="project-header">
+          <span class="project-title">College Admission RAG System</span>
+          <span class="project-badge badge-green">RAG Architecture</span>
+        </div>
+        <p class="project-tagline">Grounded document Q&A with semantic retrieval and generative AI</p>
+        <ul class="project-bullets">
+          <li>Developed an AI-powered RAG system to answer admission queries from official PDF documents, eliminating hallucination by grounding all responses in retrieved context.</li>
+          <li>Built a full document ingestion pipeline: PDF parsing → text chunking → embedding generation → FAISS vector indexing for millisecond-level semantic search.</li>
+          <li>Integrated Google Gemini 2.5 Flash for context-aware answer generation with top-K chunk retrieval.</li>
+          <li>Deployed with a FastAPI backend (CORS-enabled REST APIs) and a responsive web frontend for student-facing queries.</li>
+        </ul>
+        <div class="project-tech">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">FAISS</span>
+          <span class="tech-tag">FastAPI</span>
+          <span class="tech-tag">Embeddings</span>
+          <span class="tech-tag">RAG</span>
+          <span class="tech-tag">Gemini 2.5 Flash</span>
+        </div>
+      </div>
+      <a href="https://github.com/Tulsi027/College-Admission-RAG-System/tree/main/Rag-project" target="_blank" class="project-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub ↗
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HACKATHON -->
+<section id="hackathon" style="padding-bottom: 0;">
+  <div class="section-label" style="padding: 0 0 0 0;">03 — Recognition</div>
+</section>
+
+<div class="hackathon-section reveal">
+  <div class="trophy">🏆</div>
+  <div class="hackathon-info">
+    <div class="hackathon-label">Hackathon Achievement</div>
+    <h3 class="hackathon-title">Avalon × TERNA Engineering Hackathon</h3>
+    <p class="hackathon-desc">
+      Built a real-time AI triage system for rural healthcare workers during the hackathon — featuring a voice-to-LLM pipeline, multilingual support, emergency classification, and traditional remedy guidance. Selected among the <strong style="color:#f5a742">top 11 teams</strong> out of all participants.
+    </p>
+  </div>
+  <div class="hackathon-rank">
+    <div class="rank-num">11</div>
+    <div class="rank-label">Top Teams Selected</div>
+  </div>
+</div>
+
+<div style="height: 80px;"></div>
+<div class="divider"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">04 — Contact</div>
+  <h2 class="section-title">Let's Connect</h2>
+  <p class="section-sub">Open to learning opportunities, internships, and collaborations.</p>
+
+  <div class="contact-grid reveal">
+    <a href="mailto:tulsidesai027@gmail.com" class="contact-item">
+      <div class="contact-icon">✉</div>
+      <div>
+        <div class="contact-label">Email</div>
+        <div class="contact-value">tulsidesai027@gmail.com</div>
+      </div>
+    </a>
+    <a href="https://www.linkedin.com/in/tulasi-desai-06256a322" target="_blank" class="contact-item">
+      <div class="contact-icon">in</div>
+      <div>
+        <div class="contact-label">LinkedIn</div>
+        <div class="contact-value">linkedin.com/in/tulasi-desai</div>
+      </div>
+    </a>
+    <a href="https://github.com/Tulsi027" target="_blank" class="contact-item">
+      <div class="contact-icon">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      </div>
+      <div>
+        <div class="contact-label">GitHub</div>
+        <div class="contact-value">github.com/Tulsi027</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-copy">© 2025 Tulasi Uttam Desai — AI Enthusiast</div>
+  <div class="footer-tag">// Built with precision. Deployed with purpose.</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 5}px, ${my - 5}px)`;
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform += ' scale(1.5)';
+      ring.style.opacity = '1';
+      ring.style.transform += ' scale(1.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.opacity = '0.5';
+    });
+  });
+
+  // Nav scroll
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
